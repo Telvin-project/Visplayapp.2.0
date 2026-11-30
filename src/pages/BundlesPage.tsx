@@ -229,7 +229,7 @@ export const BundlesPage: React.FC<BundlesPageProps> = ({
       {!activeBundle && !loading && (
         <div className="rounded-2xl border border-slate-800 bg-[#0d121d] px-6 py-16 text-center">
           <Tv className="mx-auto mb-3 h-10 w-10 text-slate-500" />
-          <h2 className="text-lg font-semibold text-white">No movie available</h2>
+          <h2 className="text-lg font-semibold text-white">No bundle available</h2>
           <p className="mt-1 text-sm text-slate-400">There are no published series bundles available right now. Please check back later.</p>
         </div>
       )}
