@@ -32,6 +32,11 @@ jobs:
         run: npm run build
       - name: Add Android platform
         run: npx cap add android
+      - name: Generate VisPlay launcher icon
+        run: |
+          mkdir -p resources
+          cp public/visplay-symbol.png resources/icon.png
+          npx capacitor-assets generate --android
       - name: Sync Capacitor
         run: npx cap sync android
       - name: Set up Java
