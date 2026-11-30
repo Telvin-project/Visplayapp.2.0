@@ -323,13 +323,13 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <h2 className="text-lg sm:text-2xl font-bold text-white">{searchQuery ? `Search Results for "${searchQuery}"` : 'Trending Now'}</h2>
                 <span className="text-xs text-slate-400 shrink-0">₦100 per movie</span>
               </div>
-              <div className="flex gap-3 sm:gap-5 overflow-x-auto pb-3 snap-x snap-mandatory">
-                {movies.map((movie) => <div key={movie.id} className="w-[calc(100vw-2rem)] sm:w-[min(82vw,760px)] lg:w-[min(72vw,900px)] max-w-[900px] shrink-0 snap-start"><MovieCard movie={movie} onSelectMovie={onSelectMovie} onSelectCreator={onSelectCreator} /></div>)}
+              <div className="flex gap-2 sm:gap-3 overflow-x-auto pb-1 snap-x snap-mandatory">
+                {fullMovies.map((movie) => <div key={movie.id} className="w-[calc(100vw-2rem)] sm:w-[min(82vw,760px)] lg:w-[min(72vw,900px)] max-w-[900px] shrink-0 snap-start"><MovieCard movie={movie} onSelectMovie={onSelectMovie} onSelectCreator={onSelectCreator} /></div>)}
               </div>
             </div>
             {!searchQuery && shortMovies.length > 0 && (
               <div className="space-y-3">
-                <h2 className="text-lg sm:text-xl font-bold text-white">Short Movies</h2>
+                <h2 className="text-lg sm:text-xl font-bold text-white">Short Videos</h2>
                 <div className="grid grid-cols-2 gap-2 sm:gap-3">
                   {shortMovies.map(movie => (
                     <button key={movie.id} type="button" onClick={() => onSelectMovie(movie.id)} className="relative aspect-[4/5] min-w-0 overflow-hidden rounded-xl bg-slate-900 text-left">
@@ -359,7 +359,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               if (!matching.length) return null;
               return <div key={genre} className="space-y-2">
                 <h2 className="text-lg sm:text-xl font-bold text-white">{genre}</h2>
-                <div className="flex gap-3 sm:gap-5 overflow-x-auto pb-3 snap-x snap-mandatory">
+                <div className="flex gap-2 sm:gap-3 overflow-x-auto pb-1 snap-x snap-mandatory">
                   {matching.map((movie) => <div key={movie.id} className="w-[calc(100vw-2rem)] sm:w-[min(82vw,760px)] lg:w-[min(72vw,900px)] max-w-[900px] shrink-0 snap-start"><MovieCard movie={movie} onSelectMovie={onSelectMovie} onSelectCreator={onSelectCreator} /></div>)}
                 </div>
               </div>;
