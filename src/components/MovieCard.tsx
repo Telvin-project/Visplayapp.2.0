@@ -28,20 +28,20 @@ export const MovieCard: React.FC<MovieCardProps> = ({ movie, onSelectMovie, onSe
       {/* Poster area */}
       <div
         onClick={() => onSelectMovie(movie.id)}
-        className="relative aspect-[2/1] w-full overflow-hidden bg-slate-900 cursor-pointer"
+        className="relative aspect-[2.1/1] w-full overflow-hidden bg-[#07090e] cursor-pointer"
       >
         <img
           src={resolvePosterUrl(movie.poster_url)}
           alt={movie.title}
           referrerPolicy="no-referrer"
-          className="h-full w-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
+          className="h-full w-full object-contain object-center transition-transform duration-300"
           onError={(e) => {
             (e.target as HTMLImageElement).src = '/posters/lagos_heist.jpg';
           }}
         />
 
         {/* Ambient Gradient Scrim */}
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0d121d] via-transparent to-black/30 pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0d121d]/70 via-transparent to-black/10 pointer-events-none" />
 
         {/* Top Badges */}
         <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between pointer-events-none">
@@ -71,7 +71,7 @@ export const MovieCard: React.FC<MovieCardProps> = ({ movie, onSelectMovie, onSe
       </div>
 
       {/* Info Content */}
-      <div className="p-3 flex flex-col flex-1 justify-between">
+      <div className="p-2.5 flex flex-col flex-1 justify-between">
         <div>
           {/* Metadata clean text */}
           <div className="flex items-center gap-1.5 text-[11px] text-slate-400 mb-1">
@@ -93,7 +93,7 @@ export const MovieCard: React.FC<MovieCardProps> = ({ movie, onSelectMovie, onSe
         </div>
 
         {/* Creator Row & Views */}
-        <div className="mt-2 pt-2 border-t border-slate-800/60 flex items-center justify-between text-xs">
+        <div className="mt-1.5 pt-1.5 border-t border-slate-800/60 flex items-center justify-between text-xs">
           <div
             onClick={(e) => {
               e.stopPropagation();
