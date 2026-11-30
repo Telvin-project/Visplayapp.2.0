@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { CreatorProfile, Movie } from '../types';
 import { useAuth } from '../context/AuthContext';
 import { MovieCard } from '../components/MovieCard';
-import { ArrowLeft, UserPlus, UserCheck, Film, Users, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, UserPlus, UserCheck, Film, Users, ShieldCheck, UserRound } from 'lucide-react';
 
 interface CreatorChannelPageProps {
   creatorId: string;
@@ -105,11 +105,13 @@ export const CreatorChannelPage: React.FC<CreatorChannelPageProps> = ({
         {/* Profile Info Overlay */}
         <div className="px-6 sm:px-8 pb-8 pt-4 flex flex-col sm:flex-row items-center sm:items-end justify-between gap-4 -mt-16 sm:-mt-20 relative z-10 text-center sm:text-left">
           <div className="flex flex-col sm:flex-row items-center gap-4">
-            <img
-              src={creator.channel_avatar_url || '/visplay-symbol.png'}
-              alt={creator.channel_name}
-              className="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl object-cover border-4 border-[#0d121d] shadow-2xl bg-slate-900"
-            />
+            {creator.channel_avatar_url ? (
+              <img src={creator.channel_avatar_url} alt={creator.channel_name} className="w-24 h-24 sm:w-28 sm:h-28 rounded-full object-cover border-4 border-[#0d121d] shadow-2xl bg-slate-900" />
+            ) : (
+              <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full border-4 border-[#0d121d] shadow-2xl bg-slate-800 flex items-center justify-center text-slate-400">
+                <UserRound className="w-12 h-12" />
+              </div>
+            )}
             <div className="space-y-1">
               <div className="flex items-center justify-center sm:justify-start gap-2">
                 <h1 className="text-xl sm:text-2xl font-bold font-display text-white">
