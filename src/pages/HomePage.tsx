@@ -102,6 +102,9 @@ export const HomePage: React.FC<HomePageProps> = ({
     }
   };
 
+  const shortMovies = movies.filter(movie => Number(movie.duration_seconds || 0) > 0 && Number(movie.duration_seconds) < 300);
+  const fullMovies = movies.filter(movie => Number(movie.duration_seconds || 0) >= 300);
+
   const normalizedSearch = searchQuery.trim().toLocaleLowerCase();
   const matchingCreators = normalizedSearch
     ? creators.filter(c => c.channel_name?.toLocaleLowerCase().includes(normalizedSearch))
@@ -321,11 +324,26 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <span className="text-xs text-slate-400 shrink-0">₦100 per movie</span>
               </div>
               <div className="flex gap-3 sm:gap-5 overflow-x-auto pb-3 snap-x snap-mandatory">
-                {movies.map((movie) => <div key={movie.id} className="w-[42vw] sm:w-[27vw] md:w-[21vw] lg:w-[16vw] max-w-[240px] shrink-0 snap-start"><MovieCard movie={movie} onSelectMovie={onSelectMovie} onSelectCreator={onSelectCreator} /></div>)}
+                {movies.map((movie) => <div key={movie.id} className="w-[calc(100vw-2rem)] sm:w-[min(82vw,760px)] lg:w-[min(72vw,900px)] max-w-[900px] shrink-0 snap-start"><MovieCard movie={movie} onSelectMovie={onSelectMovie} onSelectCreator={onSelectCreator} /></div>)}
               </div>
             </div>
+            {!searchQuery && shortMovies.length > 0 && (
+              <div className="space-y-3">
+                <h2 className="text-lg sm:text-xl font-bold text-white">Short Movies</h2>
+                <div className="grid grid-cols-2 gap-2 sm:gap-4">
+                  {shortMovies.map(movie => (
+                    <button key={movie.id} type="button" onClick={() => onSelectMovie(movie.id)} className="relative aspect-[4/5] min-w-0 overflow-hidden rounded-xl bg-slate-900 text-left">
+                      <img src={movie.poster_url || movie.backdrop_url || '/visplay-symbol.png'} alt={movie.title} className="h-full w-full object-cover" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-black/10" />
+                      <span className="absolute bottom-2 left-2 right-2 line-clamp-2 text-sm font-semibold text-white">{movie.title}</span>
+                      <span className="absolute right-2 top-2 rounded-md bg-black/75 px-2 py-1 text-xs font-bold text-white">₦{movie.price_ngn || 100}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
             {!searchQuery && genres.filter(g => g !== 'All').map((genre) => {
-              const matching = movies.filter((movie) => {
+              const matching = fullMovies.filter((movie) => {
                 const value = `${movie.genre || ''} ${movie.title || ''} ${movie.synopsis || ''}`.toLowerCase();
                 const key = genre.toLowerCase();
                 if (key === 'series') return Boolean(movie.is_bundle_only || /series|episode|season/.test(value));
@@ -342,7 +360,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               return <div key={genre} className="space-y-3">
                 <h2 className="text-lg sm:text-xl font-bold text-white">{genre}</h2>
                 <div className="flex gap-3 sm:gap-5 overflow-x-auto pb-3 snap-x snap-mandatory">
-                  {matching.map((movie) => <div key={movie.id} className="w-[42vw] sm:w-[27vw] md:w-[21vw] lg:w-[16vw] max-w-[240px] shrink-0 snap-start"><MovieCard movie={movie} onSelectMovie={onSelectMovie} onSelectCreator={onSelectCreator} /></div>)}
+                  {matching.map((movie) => <div key={movie.id} className="w-[calc(100vw-2rem)] sm:w-[min(82vw,760px)] lg:w-[min(72vw,900px)] max-w-[900px] shrink-0 snap-start"><MovieCard movie={movie} onSelectMovie={onSelectMovie} onSelectCreator={onSelectCreator} /></div>)}
                 </div>
               </div>;
             })}

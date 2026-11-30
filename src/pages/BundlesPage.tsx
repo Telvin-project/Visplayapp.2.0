@@ -96,7 +96,7 @@ export const BundlesPage: React.FC<BundlesPageProps> = ({
     return (
       <div className="py-20 text-center space-y-3">
         <div className="w-10 h-10 border-2 border-fuchsia-500 border-t-transparent rounded-full animate-spin mx-auto" />
-        <p className="text-xs text-slate-400">Loading 10-episode series bundles...</p>
+        <p className="text-xs text-slate-400">Loading series bundles...</p>
       </div>
     );
   }
@@ -131,7 +131,7 @@ export const BundlesPage: React.FC<BundlesPageProps> = ({
               />
               <div className="space-y-2">
                 <div className="flex items-center gap-2 text-xs text-fuchsia-300 font-semibold">
-                  <span>10 Episodes Included</span>
+                  <span>{activeBundle.episodes_count || activeBundle.episodes?.length || 0} Episodes Included</span>
                   <span>·</span>
                   
                   {activeBundle.is_purchased && (
@@ -163,7 +163,7 @@ export const BundlesPage: React.FC<BundlesPageProps> = ({
                 <div className="p-4 bg-emerald-950/30 border border-emerald-800/80 rounded-2xl text-center space-y-1">
                   <span className="text-xs font-bold text-emerald-300 flex items-center justify-center gap-1.5">
                     <CheckCircle2 className="w-4 h-4" />
-                    All 10 Episodes Unlocked
+                    All Episodes Unlocked
                   </span>
                   <span className="text-[11px] text-slate-400 block">Unlimited streaming access</span>
                 </div>
@@ -174,7 +174,7 @@ export const BundlesPage: React.FC<BundlesPageProps> = ({
                   className="w-full sm:w-auto px-6 py-3.5 rounded-xl font-bold text-sm bg-gradient-to-r from-fuchsia-600 to-cyan-500 hover:from-fuchsia-500 hover:to-cyan-400 text-white shadow-xl shadow-fuchsia-950/30 active:scale-95 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
                 >
                   <Unlock className="w-4 h-4" />
-                  <span>Unlock All 10 Episodes</span>
+                  <span>Unlock Full Series</span>
                 </button>
               )}
             </div>
@@ -224,6 +224,13 @@ export const BundlesPage: React.FC<BundlesPageProps> = ({
               ))}
             </div>
           </div>
+        </div>
+      )}
+      {!activeBundle && !loading && (
+        <div className="rounded-2xl border border-slate-800 bg-[#0d121d] px-6 py-16 text-center">
+          <Tv className="mx-auto mb-3 h-10 w-10 text-slate-500" />
+          <h2 className="text-lg font-semibold text-white">No movie available</h2>
+          <p className="mt-1 text-sm text-slate-400">There are no published series bundles available right now. Please check back later.</p>
         </div>
       )}
     </div>

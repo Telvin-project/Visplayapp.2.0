@@ -315,51 +315,32 @@ export async function verifySupabaseAccessToken(accessToken: string) {
 
 /** Load the complete application state before accepting requests. */
 export async function initializeDatabase(): Promise<void> {
-  const client = getSupabaseClient();
-  if (!client) {
-    if (process.env.NODE_ENV === 'production') {
-      throw new Error('Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY; refusing to start without persistent storage.');
-    }
-    if (fs.existsSync(DB_FILE)) {
-      dbCache = JSON.parse(fs.readFileSync(DB_FILE, 'utf-8')) as DatabaseSchema;
-    } else {
-      dbCache = getInitialSeed();
-      saveLocalDatabase(dbCache);
-    }
-    return;
-  }
+  const firebaseDatabase = (await import('./firebase-admin.js')).getFirebaseAdminDatabase();
+  const stateRef = firebaseDatabase.ref('visplay_app_state/main');
+  const snapshot = await stateRef.get();
 
-  const { data: row, error } = await client.from(SUPABASE_TABLE).select('data').eq('id', 'main').maybeSingle();
-  if (error) throw new Error('Unable to load VisPlay state from Supabase: ' + error.message);
-
-  if (row?.data) {
-    const state = row.data as DatabaseSchema;
-    if (!state.users || !state.creator_profiles || !state.movies || !state.transactions) {
-      throw new Error('Supabase VisPlay state has an unexpected format; refusing to overwrite it.');
+  if (snapshot.exists()) {
+    const state = snapshot.val() as DatabaseSchema;
+    if (!state || !Array.isArray(state.users) || !Array.isArray(state.creator_profiles) ||
+        !Array.isArray(state.movies) || !Array.isArray(state.transactions)) {
+      throw new Error('Firebase VisPlay state has an unexpected format; refusing to overwrite it.');
     }
     dbCache = state;
     return;
   }
 
-  // First migration: preserve an existing local database exactly as found.
-  // In production, never replace missing data with demo seed data.
+  // Never seed demo data into a production Firebase project. Import a verified
+  // Supabase export or an approved backup before enabling production traffic.
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('Firebase is connected but VisPlay data has not been imported. Refusing to start with an empty production database.');
+  }
+
   if (fs.existsSync(DB_FILE)) {
-    try {
-      dbCache = JSON.parse(fs.readFileSync(DB_FILE, 'utf-8')) as DatabaseSchema;
-    } catch {
-      throw new Error('The existing local VisPlay database could not be read. Refusing to seed over it.');
-    }
-  } else if (process.env.NODE_ENV === 'production') {
-    throw new Error('Supabase storage is empty and no local database snapshot exists. Refusing to create demo data in production.');
+    dbCache = JSON.parse(fs.readFileSync(DB_FILE, 'utf-8')) as DatabaseSchema;
   } else {
     dbCache = getInitialSeed();
   }
-
-  if (!dbCache) throw new Error('VisPlay database state was not initialized.');
-  const { error: writeError } = await client.from(SUPABASE_TABLE).upsert({
-    id: 'main', data: dbCache, updated_at: new Date().toISOString(),
-  });
-  if (writeError) throw new Error('Unable to migrate the existing VisPlay database to Supabase: ' + writeError.message);
+  await stateRef.set(dbCache);
 }
 
 export function loadDatabase(): DatabaseSchema {
@@ -375,18 +356,14 @@ function saveLocalDatabase(data: DatabaseSchema): void {
 }
 
 export async function saveDatabase(data: DatabaseSchema): Promise<void> {
-  dbCache = data;
-  const client = getSupabaseClient();
-  if (!client) {
-    saveLocalDatabase(data);
-    return;
-  }
+  // Serialize writes to preserve ordering while the existing API uses a
+  // single application-state document. Financial operations must remain
+  // idempotent at their route level during this compatibility phase.
   const snapshot = JSON.parse(JSON.stringify(data)) as DatabaseSchema;
   persistenceQueue = persistenceQueue.then(async () => {
-    const { error } = await client.from(SUPABASE_TABLE).upsert({
-      id: 'main', data: snapshot, updated_at: new Date().toISOString(),
-    });
-    if (error) throw new Error('Unable to save VisPlay state to Supabase: ' + error.message);
+    const firebaseDatabase = (await import('./firebase-admin.js')).getFirebaseAdminDatabase();
+    await firebaseDatabase.ref('visplay_app_state/main').set(snapshot);
+    dbCache = snapshot;
   });
   await persistenceQueue;
 }
