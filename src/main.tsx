@@ -9,6 +9,7 @@ type InstallPromptEvent = Event & {
 
 function registerInstallPrompt() {
   if (!('serviceWorker' in navigator)) return;
+
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('/sw.js').catch(error =>
       console.warn('VisPlay background notification support is unavailable:', error)
@@ -16,50 +17,101 @@ function registerInstallPrompt() {
   });
 
   let deferredPrompt: InstallPromptEvent | null = null;
+
   const isInstalled = () =>
     window.matchMedia('(display-mode: standalone)').matches ||
     Boolean((navigator as Navigator & { standalone?: boolean }).standalone);
 
-  const showInstallBanner = () => {
-    if (isInstalled() || localStorage.getItem('visplay-install-dismissed') === '1') return;
-    if (document.getElementById('visplay-install-banner')) return;
-    const banner = document.createElement('aside');
-    banner.id = 'visplay-install-banner';
-    banner.setAttribute('role', 'region');
-    banner.setAttribute('aria-label', 'Install VisPlay');
-    banner.style.cssText = 'position:fixed;z-index:99999;top:10px;left:12px;right:12px;display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid #26334b;border-radius:16px;background:#101827;color:#fff;box-shadow:0 12px 36px #0009;font:600 14px system-ui';
-    banner.innerHTML = '<img src="/visplay-symbol.png" alt="" style="width:42px;height:42px;border-radius:10px;object-fit:cover"><span style="flex:1;min-width:0"><strong style="display:block">Install VisPlay</strong><small style="display:block;color:#aab7cc;font-weight:400">Add VisPlay to your phone for quick access</small></span><a id="visplay-apk-download" href="https://github.com/Telvin-project/Visplayapp.2.0/releases/download/android-latest/app-debug.apk" style="text-decoration:none;border-radius:10px;padding:10px 12px;background:linear-gradient(100deg,#06b6d4,#2563eb);color:white;font-weight:800;white-space:nowrap">Download APK</a><button id="visplay-install-action" style="border:1px solid #42516b;border-radius:10px;padding:10px 11px;background:#1c2940;color:white;font-weight:700">Install Web</button><button id="visplay-install-close" aria-label="Close" style="border:0;background:transparent;color:#9caec6;font-size:22px;padding:0 4px">×</button>';
-    document.body.appendChild(banner);
-    banner.querySelector('#visplay-install-close')?.addEventListener('click', () => {
-      localStorage.setItem('visplay-install-dismissed', '1');
-      banner.remove();
-    });
-    banner.querySelector('#visplay-install-action')?.addEventListener('click', async () => {
-      if (deferredPrompt) {
-        await deferredPrompt.prompt();
-        const choice = await deferredPrompt.userChoice;
-        if (choice.outcome === 'accepted') banner.remove();
-        deferredPrompt = null;
-      } else {
-        const message = /Android/i.test(navigator.userAgent)
-          ? 'In Chrome, open the menu (⋮) and choose “Install app” or “Add to Home screen”.'
-          : 'Use your browser menu, then choose “Add to Home Screen”.';
-        window.alert(message);
-      }
-    });
+  const wasDismissed = () => {
+    try {
+      return localStorage.getItem('visplay-install-dismissed') === '1';
+    } catch {
+      return false;
+    }
   };
 
-  window.addEventListener('beforeinstallprompt', (event) => {
+  const removeBanner = () => {
+    document.getElementById('visplay-install-banner')?.remove();
+  };
+
+  const showInstallBanner = () => {
+    if (!deferredPrompt || isInstalled() || wasDismissed()) return;
+    if (document.getElementById('visplay-install-banner')) return;
+
+    const banner = document.createElement('aside');
+    banner.id = 'visplay-install-banner';
+    banner.setAttribute('role', 'button');
+    banner.setAttribute('tabindex', '0');
+    banner.setAttribute('aria-label', 'Install VisPlay');
+    banner.title = 'Add VisPlay to your phone';
+    banner.style.cssText = [
+      'position:fixed','z-index:99999','top:8px','left:12px','right:12px',
+      'height:48px','box-sizing:border-box','display:flex','align-items:center',
+      'gap:9px','padding:5px 10px','overflow:hidden','border:1px solid #26334b',
+      'border-radius:12px','background:rgba(16,24,39,.97)','color:#fff',
+      'box-shadow:0 5px 18px #0008','font:600 12px system-ui','cursor:pointer',
+      'backdrop-filter:blur(12px)','-webkit-backdrop-filter:blur(12px)'
+    ].join(';');
+
+    banner.innerHTML = `
+      <img src="/visplay-symbol.png" alt="" style="width:28px;height:28px;flex:0 0 28px;border-radius:7px;object-fit:cover">
+      <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.2">
+        <strong style="font-size:12px;font-weight:750">Install VisPlay</strong>
+        <span style="margin-left:6px;color:#aab7cc;font-size:11px;font-weight:400">Add to your phone</span>
+      </span>
+      <span aria-hidden="true" style="color:#67e8f9;font-size:11px;font-weight:700;white-space:nowrap">＋</span>
+      <button id="visplay-install-close" type="button" aria-label="Dismiss install invitation" style="width:26px;height:26px;flex:0 0 26px;border:0;border-radius:7px;background:transparent;color:#9caec6;font-size:19px;line-height:1;cursor:pointer">×</button>
+    `;
+
+    const triggerInstall = async () => {
+      if (!deferredPrompt) {
+        removeBanner();
+        return;
+      }
+      const promptEvent = deferredPrompt;
+      deferredPrompt = null;
+      try {
+        await promptEvent.prompt();
+        await promptEvent.userChoice;
+      } catch (error) {
+        console.warn('VisPlay installation prompt could not be opened:', error);
+      } finally {
+        removeBanner();
+      }
+    };
+
+    banner.addEventListener('click', event => {
+      if ((event.target as HTMLElement).closest('#visplay-install-close')) return;
+      void triggerInstall();
+    });
+    banner.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        void triggerInstall();
+      }
+    });
+    banner.querySelector('#visplay-install-close')?.addEventListener('click', event => {
+      event.stopPropagation();
+      try {
+        localStorage.setItem('visplay-install-dismissed', '1');
+      } catch {
+        // Dismissal still applies for this page view if storage is unavailable.
+      }
+      removeBanner();
+    });
+
+    document.body.appendChild(banner);
+  };
+
+  window.addEventListener('beforeinstallprompt', event => {
     event.preventDefault();
     deferredPrompt = event as InstallPromptEvent;
     showInstallBanner();
   });
+
   window.addEventListener('appinstalled', () => {
     deferredPrompt = null;
-    document.getElementById('visplay-install-banner')?.remove();
-  });
-  window.addEventListener('load', () => {
-    if (!isInstalled()) window.setTimeout(showInstallBanner, 1800);
+    removeBanner();
   });
 }
 
