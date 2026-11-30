@@ -395,11 +395,13 @@ export const HomePage: React.FC<HomePageProps> = ({
                 className="p-5 bg-gradient-to-r from-slate-900/90 to-[#0e1422] border border-slate-800 hover:border-cyan-500/50 rounded-3xl flex items-center justify-between gap-4 cursor-pointer transition-all hover:shadow-lg hover:shadow-cyan-950/20 group"
               >
                 <div className="flex items-center gap-3.5">
-                  <img
-                    src={c.channel_avatar_url || '/visplay-symbol.png'}
-                    alt={c.channel_name}
-                    className="w-12 h-12 rounded-2xl object-cover border border-slate-700 group-hover:border-cyan-400 transition-colors"
-                  />
+                  {c.channel_avatar_url ? (
+                    <img src={c.channel_avatar_url} alt={c.channel_name} className="w-12 h-12 rounded-full object-cover border border-slate-700 group-hover:border-cyan-400 transition-colors" />
+                  ) : (
+                    <span className="w-12 h-12 rounded-full border border-slate-700 bg-slate-800 flex items-center justify-center text-slate-400 group-hover:border-cyan-400">
+                      <UserRound className="w-6 h-6" />
+                    </span>
+                  )}
                   <div>
                     <h4 className="text-sm font-bold text-white group-hover:text-cyan-300 transition-colors">
                       {c.channel_name}
