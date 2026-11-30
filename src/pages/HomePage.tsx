@@ -102,8 +102,8 @@ export const HomePage: React.FC<HomePageProps> = ({
     }
   };
 
-  const shortMovies = movies.filter(movie => Number(movie.duration_seconds || 0) > 0 && Number(movie.duration_seconds) < 300);
-  const fullMovies = movies.filter(movie => Number(movie.duration_seconds || 0) >= 300);
+  const shortMovies = movies.filter(movie => (Number(movie.duration_seconds || 0) > 0 && Number(movie.duration_seconds) < 300) || /ai bible stories/i.test(movie.title || ''));
+  const fullMovies = movies.filter(movie => !((Number(movie.duration_seconds || 0) > 0 && Number(movie.duration_seconds) < 300) || /ai bible stories/i.test(movie.title || '')));
 
   const normalizedSearch = searchQuery.trim().toLocaleLowerCase();
   const matchingCreators = normalizedSearch
@@ -137,7 +137,7 @@ export const HomePage: React.FC<HomePageProps> = ({
   const heroMovie = heroSlides[activeHeroIndex] || featuredMovie || movies[0];
 
   return (
-    <div className="space-y-10 pb-16">
+    <div className="space-y-5 pb-16">
       {/* ---------------- CINEMATIC AUTO-SLIDING HERO ---------------- */}
       {heroMovie && !searchQuery && (
         <section className="relative isolate -mt-2 overflow-hidden bg-[#08090d] shadow-2xl">
@@ -307,7 +307,7 @@ export const HomePage: React.FC<HomePageProps> = ({
       </div>
 
       {/* ---------------- MAIN MOVIE DISCOVERY SHELVES ---------------- */}
-      <section className="space-y-8">
+      <section className="space-y-4">
         {loading ? (
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-5">
             {[1, 2, 3, 4, 5].map((i) => <div key={i} className="aspect-[2/3] rounded-lg bg-slate-900/60 animate-pulse border border-slate-800" />)}
@@ -330,7 +330,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             {!searchQuery && shortMovies.length > 0 && (
               <div className="space-y-3">
                 <h2 className="text-lg sm:text-xl font-bold text-white">Short Movies</h2>
-                <div className="grid grid-cols-2 gap-2 sm:gap-4">
+                <div className="grid grid-cols-2 gap-2 sm:gap-3">
                   {shortMovies.map(movie => (
                     <button key={movie.id} type="button" onClick={() => onSelectMovie(movie.id)} className="relative aspect-[4/5] min-w-0 overflow-hidden rounded-xl bg-slate-900 text-left">
                       <img src={movie.poster_url || movie.backdrop_url || '/visplay-symbol.png'} alt={movie.title} className="h-full w-full object-cover" />
@@ -357,7 +357,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 return value.includes(key);
               });
               if (!matching.length) return null;
-              return <div key={genre} className="space-y-3">
+              return <div key={genre} className="space-y-2">
                 <h2 className="text-lg sm:text-xl font-bold text-white">{genre}</h2>
                 <div className="flex gap-3 sm:gap-5 overflow-x-auto pb-3 snap-x snap-mandatory">
                   {matching.map((movie) => <div key={movie.id} className="w-[calc(100vw-2rem)] sm:w-[min(82vw,760px)] lg:w-[min(72vw,900px)] max-w-[900px] shrink-0 snap-start"><MovieCard movie={movie} onSelectMovie={onSelectMovie} onSelectCreator={onSelectCreator} /></div>)}
