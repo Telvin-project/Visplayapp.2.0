@@ -28,7 +28,7 @@ export const MovieCard: React.FC<MovieCardProps> = ({ movie, onSelectMovie, onSe
       {/* Poster area */}
       <div
         onClick={() => onSelectMovie(movie.id)}
-        className="relative aspect-[3/4] w-full overflow-hidden bg-slate-900 cursor-pointer"
+        className="relative aspect-video w-full overflow-hidden bg-slate-900 cursor-pointer"
       >
         <img
           src={resolvePosterUrl(movie.poster_url)}
