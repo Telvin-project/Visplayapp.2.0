@@ -997,15 +997,20 @@ async function startServer() {
     const db = loadDatabase();
     const userPurchases = req.user ? db.purchases.filter(p => p.user_id === req.user!.id).map(p => p.item_id) : [];
 
-    const bundles = db.bundles.map(b => {
-      const episodes = db.movies.filter(m => m.bundle_id === b.id);
-      const isPurchased = userPurchases.includes(b.id);
-      return {
-        ...b,
-        episodes,
-        is_purchased: isPurchased,
-      };
-    });
+    const bundles = db.bundles
+      .map(b => {
+        // Only advertise bundles that contain at least one real, published episode.
+        // Empty/demo bundle records must never appear as purchasable series.
+        const episodes = db.movies.filter(m =>
+          m.bundle_id === b.id &&
+          m.status === 'published' &&
+          typeof m.video_url === 'string' &&
+          m.video_url.trim().length > 0
+        );
+        const isPurchased = userPurchases.includes(b.id);
+        return { ...b, episodes, is_purchased: isPurchased };
+      })
+      .filter(b => b.episodes.length > 0 && b.status !== 'deleted' && b.status !== 'rejected');
 
     res.json({ bundles });
   });
