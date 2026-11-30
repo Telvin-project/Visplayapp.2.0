@@ -106,9 +106,15 @@ export const HomePage: React.FC<HomePageProps> = ({
   const fullMovies = movies.filter(movie => !((Number(movie.duration_seconds || 0) > 0 && Number(movie.duration_seconds) < 300) || /ai bible stories/i.test(movie.title || '')));
 
   const normalizedSearch = searchQuery.trim().toLocaleLowerCase();
+  // Only the two genuine VisPlay-owned channels are featured on the public homepage.
+  // Keep other creator records intact; do not delete user accounts or their channel data.
+  const officialFeaturedChannels = new Set(['fx studio', 'movie magnet tv']);
+  const genuineCreators = creators.filter(c =>
+    officialFeaturedChannels.has((c.channel_name || '').trim().toLocaleLowerCase())
+  );
   const matchingCreators = normalizedSearch
-    ? creators.filter(c => c.channel_name?.toLocaleLowerCase().includes(normalizedSearch))
-    : creators;
+    ? genuineCreators.filter(c => c.channel_name?.toLocaleLowerCase().includes(normalizedSearch))
+    : genuineCreators;
 
   const genres = ['All', 'Drama', 'Comedy', 'Action', 'Romance', 'Thriller', 'Horror', 'Documentary', 'Series'];
 
