@@ -227,11 +227,13 @@ export const Navbar: React.FC<NavbarProps> = ({
                   onClick={() => setUserDropdownOpen(!userDropdownOpen)}
                   className="flex items-center gap-2 p-1 rounded-xl hover:bg-slate-800/60 transition-colors focus:outline-none"
                 >
-                  <img
-                    src={user.avatar_url || '/visplay-symbol.png'}
-                    alt={user.full_name}
-                    className="w-9 h-9 rounded-xl object-cover border border-slate-700"
-                  />
+                  {user.avatar_url ? (
+                    <img src={user.avatar_url} alt={user.full_name} className="w-9 h-9 rounded-full object-cover border border-slate-700" />
+                  ) : (
+                    <span className="w-9 h-9 rounded-full border border-slate-700 bg-slate-800 flex items-center justify-center text-slate-300">
+                      <UserIcon className="w-5 h-5" />
+                    </span>
+                  )}
                   <div className="hidden lg:block text-left text-xs">
                     <span className="font-semibold text-white block max-w-[120px] truncate">{user.full_name}</span>
                     <span className="text-[10px] text-slate-400 capitalize">{user.role}</span>
