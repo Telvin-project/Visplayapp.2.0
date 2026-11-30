@@ -28,7 +28,7 @@ export const MovieCard: React.FC<MovieCardProps> = ({ movie, onSelectMovie, onSe
       {/* Poster area */}
       <div
         onClick={() => onSelectMovie(movie.id)}
-        className="relative aspect-video w-full overflow-hidden bg-slate-900 cursor-pointer"
+        className="relative aspect-[2/1] w-full overflow-hidden bg-slate-900 cursor-pointer"
       >
         <img
           src={resolvePosterUrl(movie.poster_url)}
@@ -71,7 +71,7 @@ export const MovieCard: React.FC<MovieCardProps> = ({ movie, onSelectMovie, onSe
       </div>
 
       {/* Info Content */}
-      <div className="p-3.5 flex flex-col flex-1 justify-between">
+      <div className="p-3 flex flex-col flex-1 justify-between">
         <div>
           {/* Metadata clean text */}
           <div className="flex items-center gap-1.5 text-[11px] text-slate-400 mb-1">
@@ -93,7 +93,7 @@ export const MovieCard: React.FC<MovieCardProps> = ({ movie, onSelectMovie, onSe
         </div>
 
         {/* Creator Row & Views */}
-        <div className="mt-3 pt-2.5 border-t border-slate-800/60 flex items-center justify-between text-xs">
+        <div className="mt-2 pt-2 border-t border-slate-800/60 flex items-center justify-between text-xs">
           <div
             onClick={(e) => {
               e.stopPropagation();
