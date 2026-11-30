@@ -1,0 +1,15 @@
+{
+  "id": "/",
+  "name": "VisPlay",
+  "short_name": "VisPlay",
+  "description": "Stream Nollywood and African movies on VisPlay.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#07090e",
+  "theme_color": "#07090e",
+  "icons": [
+    { "src": "/visplay-symbol.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
