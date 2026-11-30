@@ -321,7 +321,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <span className="text-xs text-slate-400 shrink-0">₦100 per movie</span>
               </div>
               <div className="flex gap-3 sm:gap-5 overflow-x-auto pb-3 snap-x snap-mandatory">
-                {movies.map((movie) => <div key={movie.id} className="w-[42vw] sm:w-[27vw] md:w-[21vw] lg:w-[16vw] max-w-[240px] shrink-0 snap-start"><MovieCard movie={movie} onSelectMovie={onSelectMovie} onSelectCreator={onSelectCreator} /></div>)}
+                {movies.map((movie) => <div key={movie.id} className="w-[calc(100vw-2rem)] sm:w-[min(82vw,760px)] lg:w-[min(72vw,900px)] max-w-[900px] shrink-0 snap-start"><MovieCard movie={movie} onSelectMovie={onSelectMovie} onSelectCreator={onSelectCreator} /></div>)}
               </div>
             </div>
             {!searchQuery && genres.filter(g => g !== 'All').map((genre) => {
@@ -342,7 +342,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               return <div key={genre} className="space-y-3">
                 <h2 className="text-lg sm:text-xl font-bold text-white">{genre}</h2>
                 <div className="flex gap-3 sm:gap-5 overflow-x-auto pb-3 snap-x snap-mandatory">
-                  {matching.map((movie) => <div key={movie.id} className="w-[42vw] sm:w-[27vw] md:w-[21vw] lg:w-[16vw] max-w-[240px] shrink-0 snap-start"><MovieCard movie={movie} onSelectMovie={onSelectMovie} onSelectCreator={onSelectCreator} /></div>)}
+                  {matching.map((movie) => <div key={movie.id} className="w-[calc(100vw-2rem)] sm:w-[min(82vw,760px)] lg:w-[min(72vw,900px)] max-w-[900px] shrink-0 snap-start"><MovieCard movie={movie} onSelectMovie={onSelectMovie} onSelectCreator={onSelectCreator} /></div>)}
                 </div>
               </div>;
             })}
