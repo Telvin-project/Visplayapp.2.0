@@ -143,7 +143,7 @@ export const HomePage: React.FC<HomePageProps> = ({
   const heroMovie = heroSlides[activeHeroIndex] || featuredMovie || movies[0];
 
   return (
-    <div className="space-y-5 pb-16">
+    <div className="space-y-3 pb-16">
       {/* ---------------- CINEMATIC AUTO-SLIDING HERO ---------------- */}
       {heroMovie && !searchQuery && (
         <section className="relative isolate -mt-2 overflow-hidden bg-[#08090d] shadow-2xl">
@@ -313,7 +313,7 @@ export const HomePage: React.FC<HomePageProps> = ({
       </div>
 
       {/* ---------------- MAIN MOVIE DISCOVERY SHELVES ---------------- */}
-      <section className="space-y-4">
+      <section className="space-y-2">
         {loading ? (
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-5">
             {[1, 2, 3, 4, 5].map((i) => <div key={i} className="aspect-[2/3] rounded-lg bg-slate-900/60 animate-pulse border border-slate-800" />)}
