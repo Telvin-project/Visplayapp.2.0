@@ -1,6 +1,6 @@
 import React from 'react';
 import { Movie } from '../types';
-import { Play, Clock, CheckCircle2, Eye, Heart } from 'lucide-react';
+import { Play, Clock, CheckCircle2, Eye, Heart, UserRound } from 'lucide-react';
 
 const resolvePosterUrl = (url?: string | null) => {
   if (!url) return '/posters/lagos_heist.jpg';
@@ -101,11 +101,13 @@ export const MovieCard: React.FC<MovieCardProps> = ({ movie, onSelectMovie, onSe
             }}
             className="flex items-center gap-2 cursor-pointer group/creator"
           >
-            <img
-              src={movie.creator_avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80'}
-              alt={movie.creator_name || 'Creator'}
-              className="w-5 h-5 rounded-full object-cover border border-slate-700"
-            />
+            {movie.creator_avatar ? (
+              <img src={movie.creator_avatar} alt={movie.creator_name || 'Creator'} className="w-5 h-5 rounded-full object-cover border border-slate-700" />
+            ) : (
+              <span className="w-5 h-5 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-400">
+                <UserRound className="w-3 h-3" />
+              </span>
+            )}
             <span className="text-[11px] text-slate-300 font-medium group-hover/creator:text-cyan-300 truncate max-w-[110px]">
               {movie.creator_name || 'Nollywood Studio'}
             </span>
