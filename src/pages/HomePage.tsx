@@ -49,58 +49,51 @@ export const HomePage: React.FC<HomePageProps> = ({
   const [selectedCategory, setSelectedCategory] = useState<'all' | 'trending' | 'new' | 'top_paid'>('all');
   const [loading, setLoading] = useState(true);
 
+  // Load the movie catalogue independently so slow secondary sections never block the storefront.
   useEffect(() => {
-    fetchContent();
+    const controller = new AbortController();
+    const loadMovies = async () => {
+      if (movies.length === 0) setLoading(true);
+      try {
+        const params = new URLSearchParams();
+        if (selectedGenre !== 'All') params.append('genre', selectedGenre);
+        if (selectedCategory !== 'all') params.append('category', selectedCategory);
+        if (searchQuery) params.append('search', searchQuery);
+        const response = await fetch('/api/movies?' + params.toString(), { signal: controller.signal, credentials: 'include' });
+        if (!response.ok) throw new Error('Movie catalogue request failed (' + response.status + ')');
+        const data = await response.json();
+        if (!controller.signal.aborted) setMovies((data.movies || []).filter((movie: Movie) => !movie.is_bundle_only));
+      } catch (error) {
+        if (!controller.signal.aborted) console.error('Could not load VisPlay movies:', error);
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    };
+    loadMovies();
+    return () => controller.abort();
   }, [selectedGenre, selectedCategory, searchQuery]);
 
-  const fetchContent = async () => {
-    try {
-      setLoading(true);
-      const params = new URLSearchParams();
-      if (selectedGenre !== 'All') params.append('genre', selectedGenre);
-      if (selectedCategory !== 'all') params.append('category', selectedCategory);
-      if (searchQuery) params.append('search', searchQuery);
-
-      const [moviesRes, featRes, bundlesRes, liveRes, premRes, creatorsRes] = await Promise.all([
-        fetch(`/api/movies?${params.toString()}`),
-        fetch('/api/movies/featured').catch(() => null),
-        fetch('/api/bundles'),
-        fetch('/api/livestreams'),
-        fetch('/api/premieres'),
-        fetch('/api/creators'),
-      ]);
-
-      if (moviesRes.ok) {
-        const mData = await moviesRes.json();
-        // Exclude episodes that belong to bundles from the standalone film shelf
-        setMovies(mData.movies.filter((m: Movie) => !m.is_bundle_only));
+  // Load supporting sections once, independently, in the background.
+  // Their response times do not hold up the main movie catalogue.
+  useEffect(() => {
+    const controller = new AbortController();
+    const loadSection = async (url: string, key: string, setter: (value: any) => void) => {
+      try {
+        const response = await fetch(url, { signal: controller.signal, credentials: 'include' });
+        if (!response.ok) return;
+        const data = await response.json();
+        if (!controller.signal.aborted) setter(data[key] ?? (key === 'movie' ? null : []));
+      } catch (error) {
+        if (!controller.signal.aborted) console.warn('Homepage section ' + url + ' is temporarily unavailable:', error);
       }
-      if (featRes && featRes.ok) {
-        const fData = await featRes.json();
-        setFeaturedMovie(fData.movie || null);
-      }
-      if (bundlesRes.ok) {
-        const bData = await bundlesRes.json();
-        setBundles(bData.bundles || []);
-      }
-      if (liveRes.ok) {
-        const lData = await liveRes.json();
-        setLivestreams(lData.livestreams || []);
-      }
-      if (premRes.ok) {
-        const pData = await premRes.json();
-        setPremieres(pData.premieres || []);
-      }
-      if (creatorsRes.ok) {
-        const cData = await creatorsRes.json();
-        setCreators(cData.creators || []);
-      }
-    } catch (err) {
-      console.error('Error fetching homepage content:', err);
-    } finally {
-      setLoading(false);
-    }
-  };
+    };
+    void loadSection('/api/movies/featured', 'movie', setFeaturedMovie);
+    void loadSection('/api/bundles', 'bundles', setBundles);
+    void loadSection('/api/livestreams', 'livestreams', setLivestreams);
+    void loadSection('/api/premieres', 'premieres', setPremieres);
+    void loadSection('/api/creators', 'creators', setCreators);
+    return () => controller.abort();
+  }, []);
 
   const shortMovies = movies.filter(movie => (Number(movie.duration_seconds || 0) > 0 && Number(movie.duration_seconds) < 300) || /ai bible stories/i.test(movie.title || ''));
   const fullMovies = movies.filter(movie => !((Number(movie.duration_seconds || 0) > 0 && Number(movie.duration_seconds) < 300) || /ai bible stories/i.test(movie.title || '')));
@@ -157,6 +150,8 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <img
                   src={resolveHeroImage(movie.poster_url || movie.backdrop_url)}
                   alt=""
+                  loading={index === activeHeroIndex ? "eager" : "lazy"}
+                  fetchPriority={index === activeHeroIndex ? "high" : "auto"}
                   className="h-full w-full scale-105 object-cover object-center"
                 />
               </div>
@@ -219,6 +214,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                     <img
                       src={movie.poster_url || movie.backdrop_url || '/posters/lagos_heist.jpg'}
                       alt=""
+                      loading="lazy"
                       className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />
                     <span className="absolute inset-x-0 bottom-0 truncate bg-gradient-to-t from-black/95 to-transparent px-2 pb-1 pt-4 text-left text-[10px] font-bold text-white sm:text-xs">
@@ -329,17 +325,17 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <h2 className="text-lg sm:text-2xl font-bold text-white">{searchQuery ? `Search Results for "${searchQuery}"` : 'Trending Now'}</h2>
                 <span className="text-xs text-slate-400 shrink-0">₦100 per movie</span>
               </div>
-              <div className="flex gap-2 sm:gap-3 overflow-x-auto pb-1 snap-x snap-mandatory">
+              <div className="flex gap-1 sm:gap-2 overflow-x-auto pb-1 snap-x snap-mandatory">
                 {fullMovies.map((movie) => <div key={movie.id} className="w-[calc(100vw-2rem)] sm:w-[min(82vw,760px)] lg:w-[min(72vw,900px)] max-w-[900px] shrink-0 snap-start"><MovieCard movie={movie} onSelectMovie={onSelectMovie} onSelectCreator={onSelectCreator} /></div>)}
               </div>
             </div>
             {!searchQuery && shortMovies.length > 0 && (
               <div className="space-y-3">
                 <h2 className="text-lg sm:text-xl font-bold text-white">Short Videos</h2>
-                <div className="grid grid-cols-2 gap-2 sm:gap-3">
+                <div className="grid grid-cols-2 gap-1 sm:gap-2">
                   {shortMovies.map(movie => (
                     <button key={movie.id} type="button" onClick={() => onSelectMovie(movie.id)} className="relative aspect-[4/5] min-w-0 overflow-hidden rounded-xl bg-slate-900 text-left">
-                      <img src={movie.poster_url || movie.backdrop_url || '/visplay-symbol.png'} alt={movie.title} className="h-full w-full object-cover" />
+                      <img src={movie.poster_url || movie.backdrop_url || '/visplay-symbol.png'} alt={movie.title} loading="lazy" decoding="async" className="h-full w-full object-cover" />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-black/10" />
                       <span className="absolute bottom-2 left-2 right-2 line-clamp-2 text-sm font-semibold text-white">{movie.title}</span>
                       <span className="absolute right-2 top-2 rounded-md bg-black/75 px-2 py-1 text-xs font-bold text-white">₦{movie.price_ngn || 100}</span>
